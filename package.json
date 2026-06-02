@@ -1,0 +1,15 @@
+{
+  "name": "anxiety-filter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "焦虑过滤器 - 帮助你区分真实焦虑与无意义焦虑",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

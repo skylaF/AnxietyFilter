@@ -1,0 +1,305 @@
+export const defaultRules = {
+  version: 2,
+  intensity: {
+    levels: [
+      { id: 'mild', name: '轻度', threshold: 1, messagePrefix: '💡 小提醒：', action: 'remind' },
+      { id: 'moderate', name: '中度', threshold: 2.5, messagePrefix: '🤔 注意到你在：', action: 'guide' },
+      { id: 'severe', name: '重度', threshold: Infinity, messagePrefix: '❤️ 请停下来：', action: 'intervene' },
+    ],
+  },
+  dimensions: [
+    {
+      id: 'time',
+      name: '时间',
+      description: '焦虑涉及的时间维度',
+      values: [
+        {
+          id: 'past',
+          name: '过去',
+          severity: 1,
+          messages: {
+            mild: '这件事已经过去了。',
+            moderate: '这件事已经过去了，你无法回到过去改变它。',
+            severe: '反复回想过去只会消耗你的能量，把注意力放在当下能做的事情上。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['昨天', '前天', '上周', '上个月', '去年', '以前', '曾经', '之前', '上次', '刚才', '当时', '那时', '后悔', '早知道', '要是…就好了', '当初就不该', '我怎么就', '真不该', '悔不当初', '想起来就', '如果当时', '要是我', '我当时应该', '我当时怎么会'],
+        },
+        {
+          id: 'future',
+          name: '未来',
+          severity: 1,
+          messages: {
+            mild: '未来还没有到来。',
+            moderate: '你担心的事情大概率不会发生。',
+            severe: '过度担忧未来会让你失去当下的力量。回到现在，你能做的比想象中多。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['担心', '害怕', '怕', '恐怕', '万一', '明天', '下周', '下个月', '明年', '以后', '将来', '未来', '到时候', '可能会', '也许会', '说不定会', '会不会', '能不能', '有没有可能', '要是…怎么办', '如果…怎么办', '万一…怎么办', '到时候…怎么办'],
+        },
+        {
+          id: 'present',
+          name: '现在',
+          severity: 0,
+          messages: { mild: '', moderate: '', severe: '' },
+          intercept: false,
+          type: 'keyword',
+          patterns: ['正在', '此刻', '当下', '目前'],
+        },
+      ],
+    },
+    {
+      id: 'subject',
+      name: '主体',
+      description: '焦虑涉及的主体是谁',
+      values: [
+        {
+          id: 'others_mark',
+          name: '涉及他人',
+          severity: 0,
+          messages: { mild: '', moderate: '', severe: '' },
+          intercept: false,
+          type: 'keyword',
+          patterns: ['他', '她'],
+        },
+        {
+          id: 'others',
+          name: '他人问题',
+          severity: 1,
+          messages: {
+            mild: '你无法控制别人的想法。',
+            moderate: '别人的想法和行为不在你的控制范围内。',
+            severe: '把注意力从别人身上放回自己能做的事情上。你只能改变自己。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['他们', '别人', '老板', '同事', '朋友', '家人', '领导', '客户', '老师', '同学', '这个人', '那个人'],
+        },
+        {
+          id: 'fate',
+          name: '上天/环境',
+          severity: 1,
+          messages: {
+            mild: '有些事情超出我们的控制。',
+            moderate: '接受不可控，也是一种力量。',
+            severe: '与其担忧无法改变的大环境，不如关注自己能做的小事情。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['命运', '老天', '天意', '运气', '命中注定', '天灾', '意外', '行情', '市场', '大环境', '经济'],
+        },
+        {
+          id: 'self',
+          name: '自己',
+          severity: 0,
+          messages: { mild: '', moderate: '', severe: '' },
+          intercept: false,
+          type: 'keyword',
+          patterns: ['我', '自己', '本人'],
+        },
+      ],
+    },
+    {
+      id: 'outcome',
+      name: '结果/状态',
+      description: '焦虑涉及的事情结果评价',
+      values: [
+        {
+          id: 'negative',
+          name: '负面评价',
+          severity: 1.5,
+          messages: {
+            mild: '这只是一个暂时的评价。',
+            moderate: '对结果的负面评价往往是暂时的。',
+            severe: '即使结果不如意，也不代表你不行。这只是过程中的一步。',
+          },
+          intercept: true,
+          type: 'pattern',
+          patterns: ['.*都不行', '.*做得不行', '.*能力不行', '.*成绩不行', '.*就是不行', '什么都不行', '.*不好', '.*很少', '.*太差', '.*不满意', '没.*做.*好', '出单.*少', '生意.*不行', '不合适', '.*薪资.*[少低]', '.*工资.*[少低]', '.*待遇.*差', '.*薪水.*[少低]', '.*阅读量.*[少低差]', '.*流量.*[少低差]', '.*粉丝.*[少低]', '.*涨粉.*[少慢]'],
+        },
+      ],
+    },
+    {
+      id: 'control',
+      name: '控制感',
+      description: '对失控感的焦虑',
+      values: [
+        {
+          id: 'loss_of_control',
+          name: '失控感',
+          severity: 1.5,
+          messages: {
+            mild: '你其实有更多选择。',
+            moderate: '失控感是焦虑的主要来源，试着找到你能控制的部分。',
+            severe: '当感觉一切都失去控制时，先从呼吸开始，找回对当下的掌控。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['必须', '不得不', '被迫', '别无选择', '没办法', '只能这样', '没得选', '控制不了', '无法控制', '身不由己', '由不得我'],
+        },
+      ],
+    },
+    {
+      id: 'perfectionism',
+      name: '完美主义',
+      description: '对犯错和不完美的焦虑',
+      values: [
+        {
+          id: 'perfection',
+          name: '完美倾向',
+          severity: 1,
+          messages: {
+            mild: '完美是一种幻想。',
+            moderate: '追求完美会让人永远不满足。允许自己做一个"够好"的人。',
+            severe: '完美主义不是优点，而是枷锁。完成比完美更重要。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['完美', '无可挑剔', '完美主义', '不够完美', '不能出错', '不能犯错', '必须完美', '零失误', '不能有瑕疵'],
+        },
+      ],
+    },
+    {
+      id: 'catastrophizing',
+      name: '灾难化思维',
+      description: '把事情往最坏方向想象的倾向',
+      values: [
+        {
+          id: 'catastrophe',
+          name: '灾难化',
+          severity: 2,
+          messages: {
+            mild: '事情没有那么糟。',
+            moderate: '你在想象最坏的情况，但事实往往没有那么糟糕。',
+            severe: '灾难化的想法会让你陷入恐慌。停下来，看看实际发生了什么。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['完蛋了', '没救了', '死定了', '天塌了', '彻底完了', '全毁了', '一切都完了', '世界末日', '无法承受', '受不了了', '活不下去了', '撑不住了'],
+        },
+      ],
+    },
+    {
+      id: 'comparison',
+      name: '社会比较',
+      description: '与他人比较产生的焦虑',
+      values: [
+        {
+          id: 'social_compare',
+          name: '与他人比较',
+          severity: 1,
+          messages: {
+            mild: '每个人都有自己的节奏。',
+            moderate: '比较是偷走快乐的贼。你看到的是别人的光鲜，看不到他们的艰难。',
+            severe: '过度比较会让你忽视自己的独特价值。你不需要比别人好，你只需要做自己。',
+          },
+          intercept: true,
+          type: 'pattern',
+          patterns: ['比.*差', '不如.*', '比不上', '落后', '比不上别人', '别人都', '人家都', '为什么别人', '别人比我', '所有人都比我'],
+        },
+      ],
+    },
+    {
+      id: 'responsibility',
+      name: '责任边界',
+      description: '过度承担责任的焦虑',
+      values: [
+        {
+          id: 'over_responsibility',
+          name: '过度自责',
+          severity: 1,
+          messages: {
+            mild: '不需要把一切都归咎于自己。',
+            moderate: '不是所有事情都是你的责任。学会分清什么是你的，什么是别人的。',
+            severe: '过度承担责任会让你不堪重负。有些事情真的不是你的错。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['都怪我', '都是我的错', '是我的责任', '全赖我', '是我不好', '都是因为我', '对不起大家', '怪我不好', '是我害了'],
+        },
+      ],
+    },
+    {
+      id: 'self_worth',
+      name: '自我价值',
+      description: '对自身价值的焦虑',
+      values: [
+        {
+          id: 'worthlessness',
+          name: '自我否定',
+          severity: 2,
+          messages: {
+            mild: '你值得被善待。',
+            moderate: '你不需要"有用"才有价值。你的存在本身就是价值。',
+            severe: '对自己的负面评价往往是扭曲的。你远比想象中更好。',
+          },
+          intercept: true,
+          type: 'pattern',
+          patterns: ['我就是个废物', '我没用', '我什么都做不好', '我真差劲', '我一无是处', '我毫无价值', '我不配', '我不值得', '我是个失败者', '找不到人生意义', '不知道人生有什么意义', '找不到意义', '人生没有目标', '找不到目标'],
+        },
+      ],
+    },
+    {
+      id: 'certainty',
+      name: '确定性需求',
+      description: '过度寻求确定性的焦虑',
+      values: [
+        {
+          id: 'need_certainty',
+          name: '寻求确定',
+          severity: 1,
+          messages: {
+            mild: '不确定性是生活的一部分。',
+            moderate: '没有人能给你100%的保证。学会与不确定性共处。',
+            severe: '过度寻求确定性会让你陷入焦虑的循环。信任自己有应对未知的能力。',
+          },
+          intercept: true,
+          type: 'pattern',
+          patterns: ['能不能保证', '能保证.*吗', '确定.*吗', '肯定.*吗', '有没有可能', '到底会不会', '确定一定以及肯定'],
+        },
+      ],
+    },
+    {
+      id: 'bw_thinking',
+      name: '非黑即白',
+      description: '极端化的二元思维',
+      values: [
+        {
+          id: 'black_white',
+          name: '极端化',
+          severity: 1,
+          messages: {
+            mild: '事情很少是非黑即白的。',
+            moderate: '非黑即白的思维方式会让你看不到中间的可能性。',
+            severe: '世界上很少有绝对的"彻底完了"。你只是遇到了一个困难。',
+          },
+          intercept: true,
+          type: 'pattern',
+          patterns: ['彻底完了', '彻底失败', '根本不是', '完全不', '一点都不', '一点也', '完全不行', '彻底没希望'],
+        },
+      ],
+    },
+    {
+      id: 'overgeneralization',
+      name: '以偏概全',
+      description: '把个别事件推广到整体的倾向',
+      values: [
+        {
+          id: 'overgeneral',
+          name: '过度推广',
+          severity: 1,
+          messages: {
+            mild: '一次不等于永远。',
+            moderate: '不要用一次的经历定义所有的事情。',
+            severe: '"总是"和"从来"往往不是事实。这只是你当下的感受，不是永恒的真相。',
+          },
+          intercept: true,
+          type: 'keyword',
+          patterns: ['总是这样', '每次都这样', '从来都', '没有一次', '永远都', '个个都', '次次都', '回回都'],
+        },
+      ],
+    },
+  ],
+}
